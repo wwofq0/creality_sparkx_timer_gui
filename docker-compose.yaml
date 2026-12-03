@@ -1,0 +1,10 @@
+services:
+  sparkx-web:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      PRINTER_IP: ${PRINTER_IP:-}
+      TZ: ${TZ:-Europe/Budapest}
+      MOONRAKER_API_KEY: ${MOONRAKER_API_KEY:-}
+    restart: unless-stopped

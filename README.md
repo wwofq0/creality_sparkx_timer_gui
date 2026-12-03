@@ -12,6 +12,16 @@ Egyszerű, böngészőből használható felület a SPARKX i7 nyomtató kezelés
 
 ## Indítás
 
+Docker Compose használatával a projekt könyvtárában indítsd el az alkalmazást:
+
+```bash
+docker compose up -d --build
+```
+
+A nyomtató IP-címét megadhatod a webes felületen, vagy a mellékelt `.env` fájlban `PRINTER_IP=nyomtató-ip-címe` formában. Ugyanitt állítható be a `TZ` és szükség esetén a `MOONRAKER_API_KEY`. A `.env` módosítása után a konténer újralétrehozásához futtasd újra a `docker compose up -d` parancsot. A leállítás parancsa: `docker compose down`. A fájl API-kulcsot tartalmazhat, ezért ne tedd közzé a benne megadott titkos értéket.
+
+Compose nélkül:
+
 A projekt könyvtárában építsd meg a képet:
 
 ```bash
@@ -81,6 +91,16 @@ A simple browser-based interface for the SPARKX i7 printer. The web application 
 - A G-code file already uploaded to the printer.
 
 ## Getting started
+
+To start the application with Docker Compose, run this from the project directory:
+
+```bash
+docker compose up -d --build
+```
+
+Enter the printer's IP address in the web interface, or set `PRINTER_IP=your-printer-ip` in the included `.env` file. You can also set `TZ` and, if needed, `MOONRAKER_API_KEY` there. After changing `.env`, run `docker compose up -d` again to recreate the container. To stop it, run `docker compose down`. The file can contain an API key, so do not publish any secret value entered in it.
+
+Without Compose:
 
 Build the image from the project directory:
 
