@@ -1,5 +1,9 @@
 # SPARKX nyomtatóvezérlő
 
+**English version below. / Az angol változat alább olvasható.**
+
+**Figyelem:** Ez az alkalmazás tesztverzió. Használata saját felelősségre történik. A készítő nem vállal felelősséget az esetleges hibákért, károkért, adatvesztésért vagy a nyomtató és más eszközök meghibásodásáért.
+
 Az alkalmazás teljes mértékben mesterséges intelligenciával (AI) készült.
 
 Egyszerű, böngészőből használható felület a SPARKX i7 nyomtató kezeléséhez. A webes alkalmazás a `sparkx.py` parancssori programot használja a nyomtatás ellenőrzésére, indítására és időzítésére.
@@ -39,6 +43,8 @@ Nyisd meg a `http://localhost:8080` címet. Másik eszközről a Docker-t futtat
 A nyomtató címét a `PRINTER_IP` környezeti változóban vagy a felületen kell megadni; nincs beépített alapértelmezett cím. A böngészőben korábban elmentett cím elsőbbséget élvez a környezeti változóval szemben. Ha a Moonraker API-kulcsot kér, add át a konténernek a `MOONRAKER_API_KEY` környezeti változóban. Az időzóna alapértelmezés szerint `Europe/Budapest`, és a `TZ` környezeti változóval módosítható.
 
 ## Használat
+
+A fejlécben magyar és angol nyelv között válthatsz; a választást a böngésző megjegyzi. A nyomtatóvezérlő részletes naplóüzenetei angol felület mellett is magyarok maradnak.
 
 1. Ellenőrizd a nyomtató IP-címét a **Kapcsolat és lista** részen. A **Kapcsolat tesztelése** gombbal ellenőrizheted, hogy a nyomtató elérhető és válaszol-e.
 2. Kattints a **G-code fájlok listája** gombra, majd válaszd ki a fájlt. A **CFS rekeszek** gomb a rendelkezésre álló anyagokat listázza a naplóban.
@@ -80,6 +86,8 @@ A webes felület nem kér jelszót, és HTTP-t használ. Bárki indíthat rajta 
 
 # SPARKX Printer Controller
 
+**Warning:** This application is a test version. Use it at your own risk. The author accepts no responsibility or liability for errors, damage, data loss, or failure of the printer or other equipment.
+
 This application was created entirely with artificial intelligence (AI).
 
 A simple browser-based interface for the SPARKX i7 printer. The web application uses the `sparkx.py` command-line program to check, start and schedule prints.
@@ -119,6 +127,8 @@ Open `http://localhost:8080`. From another device, use the IP address of the com
 Set the printer address using the `PRINTER_IP` environment variable or enter it in the interface; there is no built-in default address. An address previously saved in the browser takes precedence over the environment variable. If Moonraker requires an API key, pass it to the container as `MOONRAKER_API_KEY`. The default time zone is `Europe/Budapest`; change it using the `TZ` environment variable.
 
 ## Usage
+
+Use the language selector in the header to switch between Hungarian and English. Your browser remembers the selection. Detailed messages from the printer controller remain in Hungarian even when the interface is in English.
 
 1. Check the printer IP address under **Kapcsolat és lista** (Connection and list). Use **Kapcsolat tesztelése** (Test connection) to check whether the printer responds.
 2. Click **G-code fájlok listája** (List G-code files), then select a file. **CFS rekeszek** (CFS slots) lists available materials in the log.
