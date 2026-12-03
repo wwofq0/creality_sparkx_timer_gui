@@ -78,6 +78,61 @@ document.querySelector("button[onclick=\"request('/api/list')\"]").onclick = asy
     $('live').textContent = error.message;
   } finally { fileSelect.disabled = false; }
 };
+</script><script>
+const translations = {
+  'SPARKX vezérlő': 'SPARKX Controller',
+  'Egyszerű vezérlés a 3D nyomtatóhoz.': 'Simple control for your 3D printer.',
+  'Kapcsolat és lista': 'Connection and files', 'Nyomtató IP-címe': 'Printer IP address',
+  'G-code fájlok listája': 'Load G-code files', 'CFS rekeszek': 'CFS slots',
+  'Kapcsolat tesztelése': 'Test connection', 'Nyomtatási fájl': 'Print file',
+  'Fájl neve vagy teljes útvonala': 'Select a file', 'CFS rekesz (egyszínű nyomtatás)': 'CFS slot (single-color print)',
+  'Fájl eredeti beállítása': 'Original file setting', 'CFS felülbírálás (pl. T1A=B, T1B=C)': 'CFS overrides (e.g. T1A=B, T1B=C)',
+  'Beállítások': 'Settings', 'Színeltérés engedélyezése': 'Allow color mismatch',
+  'Kalibráció kihagyása': 'Skip calibration', 'Világítás maradjon változatlan': 'Keep light unchanged',
+  'Timelapse kikapcsolása': 'Turn off timelapse', 'Timelapse kézi beállításon marad': 'Keep manual timelapse setting',
+  'OrcaSlicer CFS mód': 'OrcaSlicer CFS mode', 'Teszt vagy éles indítás': 'Dry run or live print',
+  'Éles indítás (nyomtatást indít)': 'Live start (starts printing)', 'Indítás ideje (YYYY-MM-DD HH:MM)': 'Start time (YYYY-MM-DD HH:MM)',
+  'vagy késleltetés percben': 'or delay in minutes', 'Futtatás': 'Run',
+  'Teszt módban a program nem módosít semmit és nem indít nyomtatást.': 'A dry run makes no changes and does not start a print.',
+  'Napló': 'Log', 'Válassz egy műveletet.': 'Choose an action.', 'Előbb töltsd be a fájlokat': 'Load the files first',
+  'Válassz fájlt': 'Select a file', 'Nem található G-code fájl': 'No G-code files found',
+  'A lista betöltése sikertelen': 'Failed to load files', 'Betöltés…': 'Loading…', 'Hiba': 'Error', 'Kész': 'Done',
+  'Sikeres': 'Success', 'Kapcsolat tesztelése…': 'Testing connection…',
+  'Várakozás a nyomtató válaszára…': 'Waiting for the printer response…',
+  'A nyomtató elérhető és válaszol.': 'The printer is reachable and responding.'
+};
+const languageSelect = document.createElement('select');
+languageSelect.setAttribute('aria-label', 'Nyelv / Language');
+languageSelect.style.cssText = 'width:auto;min-width:120px';
+languageSelect.add(new Option('Magyar', 'hu')); languageSelect.add(new Option('English', 'en'));
+document.querySelector('header').append(languageSelect);
+let language = 'hu';
+try { language = localStorage.getItem('sparkx-language') || 'hu'; } catch (_) {}
+languageSelect.value = language === 'en' ? 'en' : 'hu';
+const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([hu, en]) => [en, hu]));
+function translatePage() {
+  const english = languageSelect.value === 'en';
+  document.documentElement.lang = english ? 'en' : 'hu';
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (['SCRIPT', 'STYLE'].includes(node.parentElement.tagName)) continue;
+    const value = node.nodeValue.trim();
+    const translated = english ? translations[value] : reverseTranslations[value];
+    if (translated) node.nodeValue = node.nodeValue.replace(value, translated);
+  }
+}
+languageSelect.addEventListener('change', () => {
+  try { localStorage.setItem('sparkx-language', languageSelect.value); } catch (_) {}
+  translatePage();
+});
+const translationObserver = new MutationObserver(() => {
+  translationObserver.disconnect();
+  translatePage();
+  translationObserver.observe(document.body, {subtree: true, childList: true, characterData: true});
+});
+translatePage();
+translationObserver.observe(document.body, {subtree: true, childList: true, characterData: true});
 </script><style>
 /* A hosszú fájlnevek és naplósorok ne szélesítsék ki az oldalt. */
 .grid, .card, .grid > * { min-width: 0; }
