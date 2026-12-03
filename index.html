@@ -1,0 +1,102 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPARKX vezérlő</title><style>
+:root{color-scheme:dark;--bg:#10121b;--card:#1a1e2d;--ink:#f5f7ff;--muted:#a9b1ca;--accent:#7c5cff;--ok:#32d49d;--warn:#ffb454}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#302261,transparent 32%),var(--bg);color:var(--ink);font:16px system-ui,sans-serif}.wrap{max-width:1000px;margin:auto;padding:34px 18px}header{display:flex;justify-content:space-between;gap:20px;align-items:start;margin-bottom:25px}h1{margin:0;font-size:2rem}p{color:var(--muted)}.badge{padding:8px 12px;border:1px solid #4b427d;border-radius:999px;color:#c9c0ff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:#1a1e2dcc;border:1px solid #303850;border-radius:16px;padding:20px;box-shadow:0 12px 35px #0003}.wide{grid-column:1/-1}h2{font-size:1.05rem;margin:0 0 15px}label{display:block;font-size:.88rem;color:var(--muted);margin:12px 0 5px}input,select{width:100%;background:#101420;border:1px solid #3a425b;color:var(--ink);padding:11px;border-radius:9px}button{border:0;border-radius:9px;padding:11px 15px;color:white;background:var(--accent);font-weight:700;cursor:pointer}button.alt{background:#303850}button.safe{background:#16845f}.actions{display:flex;gap:9px;flex-wrap:wrap}.check{display:flex;gap:8px;align-items:center;margin:10px 0;color:var(--muted)}.check input{width:auto}#live{white-space:pre-wrap;min-height:210px;max-height:420px;overflow:auto;background:#0b0e16;border-radius:10px;padding:14px;color:#d6def8;font:13px ui-monospace,monospace}.status{color:var(--ok);font-weight:700}.danger{border-color:#77493f}small{color:var(--muted)}@media(max-width:650px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}header{display:block}.badge{display:inline-block;margin-top:12px}}
+</style></head><body><main class="wrap"><header><div><h1>SPARKX vezérlő</h1><p>Egyszerű vezérlés a 3D nyomtatóhoz.</p></div><span class="badge">HTTP Web GUI</span></header><section class="grid"><div class="card"><h2>Kapcsolat és lista</h2><label>Nyomtató IP-címe</label><input id="ip" placeholder="Alapértelmezett: PRINTER_IP"><div class="actions" style="margin-top:15px"><button onclick="request('/api/list')">G-code fájlok listája</button><button class="alt" onclick="request('/api/slots')">CFS rekeszek</button></div></div><div class="card"><h2>Nyomtatási fájl</h2><label>Fájl neve vagy teljes útvonala</label><input id="file" placeholder="példa.gcode"><label>CFS rekesz (egyszínű nyomtatás)</label><select id="slot"><option value="">Fájl eredeti beállítása</option><option>A</option><option>B</option><option>C</option><option>D</option></select><label>CFS felülbírálás (pl. T1A=B, T1B=C)</label><input id="maps" placeholder="T1A=B, T1B=C"></div><div class="card wide"><h2>Beállítások</h2><div class="grid"><div><label class="check"><input id="ignoreColor" type="checkbox">Színeltérés engedélyezése</label><label class="check"><input id="noCalibration" type="checkbox">Kalibráció kihagyása</label><label class="check"><input id="noLight" type="checkbox">Világítás maradjon változatlan</label></div><div><label class="check"><input id="noTimelapse" type="checkbox">Timelapse kikapcsolása</label><label class="check"><input id="timelapseManual" type="checkbox">Timelapse kézi beállításon marad</label><label class="check"><input id="cfsNoAck" type="checkbox">OrcaSlicer CFS mód</label></div></div></div><div class="card danger"><h2>Teszt vagy éles indítás</h2><label class="check"><input id="start" type="checkbox" onchange="toggleStart()">Éles indítás (nyomtatást indít)</label><div id="schedule" hidden><label>Indítás ideje (YYYY-MM-DD HH:MM)</label><input id="at" placeholder="2026-12-03 19:30"><label>vagy késleltetés percben</label><input id="delay" type="number" min="0" step="1" placeholder="példa: 30"></div><div class="actions" style="margin-top:15px"><button class="safe" onclick="run()">Futtatás</button></div><small>Teszt módban a program nem módosít semmit és nem indít nyomtatást.</small></div><div class="card"><h2>Napló <span id="state" class="status"></span></h2><div id="live">Válassz egy műveletet.</div></div></section></main><script>
+let timer;const $=id=>document.getElementById(id);function payload(){let x={};['ip','file','slot','at','delay'].forEach(k=>x[k]=$(k).value);x.maps=$('maps').value.split(',').map(x=>x.trim()).filter(Boolean);['ignoreColor','noCalibration','noLight','noTimelapse','timelapseManual','cfsNoAck','start'].forEach(k=>x[k]=$(k).checked);return x}function toggleStart(){$('schedule').hidden=!$('start').checked}async function request(path,body=payload()){clearInterval(timer);$('state').textContent='Indítás…';$('live').textContent='';try{let r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();if(!r.ok)throw Error(j.error);poll(j.id)}catch(e){$('state').textContent='Hiba';$('live').textContent=e.message}}function run(){request('/api/run')}async function poll(id){let r=await fetch('/api/job/'+id),j=await r.json();$('state').textContent=j.status||'Hiba';$('live').textContent=(j.lines||[]).join('\n')||'Kapcsolódás…';$('live').scrollTop=$('live').scrollHeight;if(j.status==='Fut')timer=setTimeout(()=>poll(id),900)}
+</script><script>
+const fileInput = $('file');
+document.querySelector('.badge').remove();
+const testButton = document.createElement('button');
+testButton.type = 'button';
+testButton.className = 'alt';
+testButton.textContent = 'Kapcsolat tesztelése';
+document.querySelector('.actions').append(testButton);
+testButton.addEventListener('click', async () => {
+  testButton.disabled = true;
+  $('state').textContent = 'Kapcsolat tesztelése…';
+  $('live').textContent = 'Várakozás a nyomtató válaszára…';
+  try {
+    const response = await fetch('/api/test', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ip: $('ip').value})});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    $('state').textContent = 'Sikeres';
+    $('live').textContent = data.message;
+  } catch (error) {
+    $('state').textContent = 'Hiba';
+    $('live').textContent = `A nyomtató nem válaszolt: ${error.message}`;
+  } finally { testButton.disabled = false; }
+});
+const settingsKey = 'sparkx-settings-v1';
+const settingsFields = ['ip', 'slot', 'maps', 'ignoreColor', 'noCalibration', 'noLight', 'noTimelapse', 'timelapseManual', 'cfsNoAck'];
+let savedSettings = {};
+try { savedSettings = JSON.parse(localStorage.getItem(settingsKey) || '{}') || {}; } catch (_) {}
+for (const id of settingsFields) {
+  const field = $(id);
+  if (Object.prototype.hasOwnProperty.call(savedSettings, id)) {
+    if (field.type === 'checkbox') field.checked = savedSettings[id] === true;
+    else field.value = savedSettings[id];
+  }
+  field.addEventListener('change', saveSettings);
+  if (field.type !== 'checkbox' && field.tagName !== 'SELECT') field.addEventListener('input', saveSettings);
+}
+function saveSettings() {
+  const settings = {};
+  for (const id of settingsFields) {
+    const field = $(id);
+    settings[id] = field.type === 'checkbox' ? field.checked : field.value;
+  }
+  try { localStorage.setItem(settingsKey, JSON.stringify(settings)); } catch (_) {}
+}
+fetch('/api/config').then(response => {
+  if (!response.ok) throw new Error('A beállítások nem érhetők el.');
+  return response.json();
+}).then(config => {
+  if (!$('ip').value) $('ip').value = config.ip;
+}).catch(error => {
+  $('state').textContent = 'Hiba';
+  $('live').textContent = error.message;
+});
+const fileSelect = document.createElement('select');
+fileSelect.id = 'file';
+fileSelect.add(new Option('Előbb töltsd be a fájlokat', ''));
+fileInput.replaceWith(fileSelect);
+document.querySelector("button[onclick=\"request('/api/list')\"]").onclick = async function () {
+  const previous = fileSelect.value;
+  fileSelect.replaceChildren(new Option('Betöltés…', ''));
+  fileSelect.disabled = true;
+  try {
+    const response = await fetch('/api/list', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ip: $('ip').value})});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    fileSelect.replaceChildren(new Option(data.files.length ? 'Válassz fájlt' : 'Nem található G-code fájl', ''));
+    for (const file of data.files) fileSelect.add(new Option(file.path.split('/').pop(), file.path));
+    if (data.files.some(file => file.path === previous)) fileSelect.value = previous;
+    $('state').textContent = 'Kész';
+    $('live').textContent = `${data.files.length} fájl betöltve.`;
+  } catch (error) {
+    fileSelect.replaceChildren(new Option('A lista betöltése sikertelen', ''));
+    $('state').textContent = 'Hiba';
+    $('live').textContent = error.message;
+  } finally { fileSelect.disabled = false; }
+};
+</script><style>
+/* A hosszú fájlnevek és naplósorok ne szélesítsék ki az oldalt. */
+.grid, .card, .grid > * { min-width: 0; }
+input, select { max-width: 100%; }
+#live { overflow-wrap: anywhere; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #b8aaff; outline-offset: 2px; }
+@media (max-width: 650px) {
+  input, select, button { font: inherit; }
+  input, select, button { min-height: 48px; }
+  .check { min-height: 44px; cursor: pointer; }
+  .check input { flex: 0 0 22px; width: 22px; height: 22px; min-height: 0; accent-color: var(--accent); }
+  .wrap { padding: 22px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }
+  header { margin-bottom: 18px; }
+  h1 { font-size: 1.65rem; }
+  .grid { gap: 12px; }
+  .card { padding: 16px; }
+  .card .grid { gap: 0; }
+  .actions { flex-direction: column; }
+  .actions button { width: 100%; }
+  #live { min-height: 160px; max-height: 40vh; }
+}
+</style></body></html>
